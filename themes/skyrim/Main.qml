@@ -11,14 +11,13 @@ Item {
     readonly property real s: width / 1920   // UI scale relative to 1080p
 
     // ---- SDDM globals -----------------------------------------------------
-    // sddm, userModel, sessionModel and keyboard are context properties that the
+    // sddm, userModel and sessionModel are context properties that the
     // SDDM greeter injects at runtime, so the linter can't know them. They're only
     // read here; each is null when not running under SDDM (e.g. Quickshell).
     // qmllint disable unqualified
     readonly property var sddmApi: typeof sddm !== "undefined" ? sddm : null
     readonly property var users: typeof userModel !== "undefined" ? userModel : null
     readonly property var sessions: typeof sessionModel !== "undefined" ? sessionModel : null
-    readonly property var keyboardApi: typeof keyboard !== "undefined" ? keyboard : null
     // qmllint enable unqualified
 
     readonly property bool isQuickshell: !sddmApi || sddmApi.hostName === undefined
@@ -70,6 +69,8 @@ Item {
     // ---- Actions ----------------------------------------------------------
 
     function login() {
+        if (passInput.text.length === 0)
+            return;
         var n = (currentUser && currentUser.login !== "") ? currentUser.login : (users ? users.lastUser : "");
         if (sddmApi)
             sddmApi.login(n, passInput.text, sessionIndex);
@@ -255,9 +256,6 @@ Item {
         interval: 1000
         onTriggered: root.loginError = false
     }
-
-    Component.onCompleted: if (keyboardApi)
-        keyboardApi.numLock = true
 
     // ---- Keyboard ---------------------------------------------------------
 
@@ -569,7 +567,8 @@ Item {
                 transformOrigin: Item.Right
                 opacity: root.selectedIndex === root.selPassword ? 1.0 : 0.7
                 Repeater {
-                    model: passInput.text.length
+                    readonly property real markerStep: root.menuFontSize * 0.4 + passwordDots.spacing
+                    model: Math.min(passInput.text.length, Math.floor((passInput.width + passwordDots.spacing) / markerStep))
                     delegate: Image {
                         source: "assets/marker.png"
                         height: root.menuFontSize * 0.4

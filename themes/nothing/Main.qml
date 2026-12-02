@@ -112,7 +112,6 @@ Rectangle {
 
     Component.onCompleted: {
         fadeAnim.start();
-        if (typeof keyboard !== "undefined") keyboard.numLock = true;
     }
 
     SequentialAnimation {
@@ -287,6 +286,7 @@ Rectangle {
                         
                         Text {
                             id: userNameText
+                            width: Math.min(implicitWidth, 160 * s); elide: Text.ElideRight
                             text: root.getUserDisplayName().toUpperCase()
                             font.family: pfDot.source !== "" ? pfDot.name : root.sansFont
                             font.pixelSize: 16 * s
